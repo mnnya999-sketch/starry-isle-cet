@@ -2,7 +2,7 @@ name: Publish Starry Isle to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/pages.yml]
+    paths: [.github/workflows/pages.yml, 'site-updates/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,12 +18,14 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Restore and verify website snapshot
         run: |
           curl --fail --location --retry 3 --output site.zip https://github.com/mnnya999-sketch/starry-isle-cet/releases/download/site-v19/starry-isle-site-v19.zip
           echo 'b612eaea3dd5a46796063d9c779efbe8e32d9afc615b915050a513616d228db0  site.zip' | sha256sum --check
           unzip -q site.zip 'dist/*'
+          install -m 644 site-updates/index.html site-updates/coquette.css site-updates/exam-ink.js dist/
           test -s dist/index.html
           test -s dist/exam-ink.js
       - uses: actions/upload-pages-artifact@v3
